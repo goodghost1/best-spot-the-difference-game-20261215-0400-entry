@@ -12,7 +12,11 @@ fish dock, lantern festival, storm night) before each scene's lantern timer
 dies. Click a change in either picture to ring it on both; a wrong click
 costs 5 seconds and breaks your streak. Three hints per run swing Mara's
 lantern toward a hiding change for -150. Streaks pay up to double, leftover
-time pays 5 a second, and every find names what Sable did.
+time pays 5 a second, and every find names what Sable did. Accuracy and
+wrong clicks are tracked live beside the total, and every scene is dressed
+with an ambient detail layer — embers, bunting, sky lanterns, distant
+birds, grain and vignette — identical in both pictures, so the hunt stays
+fair while the harbour glows.
 
 ## Play
 
@@ -33,6 +37,7 @@ the picture your cursor rings.
 - `game/js/scenes-town.js` — night market and lantern festival
 - `game/js/scenes-keeper.js` — lighthouse interior and storm night finale
 - `game/js/props.js` — lanterns, boats, gulls, crates, Mara and Sable
+- `game/js/detail.js` — seeded ambient density, identical in both pictures
 - `game/js/state.js` — rules: timers, streaks, hints, wrong-click penalty
 - `game/js/render.js` — HUD counters, both pictures, found rings, stamps
 - `game/js/input.js`, `audio.js`, `autopilot.js`, `main.js` — controls, chimes, screenshot staging, loop

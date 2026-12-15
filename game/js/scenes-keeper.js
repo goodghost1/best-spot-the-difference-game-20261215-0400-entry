@@ -146,6 +146,30 @@ export const lighthouseInterior = {
       ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(488, 449, 1.7, 0, 7); ctx.fill();
     }
     stringLights(ctx, 150, 210, 450, 210, 30, 5, 139, ["#ffb84d", "#ffd873"]);
+    // cosy clutter: herb bundles, framed charts, floorboard glow, firewood
+    for (const x of [176, 424]) {
+      ctx.strokeStyle = INK; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x, 44); ctx.lineTo(x, 74); ctx.stroke();
+      ctx.fillStyle = "#2e7a4f";
+      for (const dx of [-9, 0, 9]) {
+        ctx.beginPath(); ctx.ellipse(x + dx, 92, 7, 17, dx * 0.02, 0, 7); ctx.fill();
+      }
+      ctx.fillStyle = "#c9a86a"; ctx.fillRect(x - 8, 72, 16, 6);
+    }
+    for (const [x, y, c] of [[196, 120, "#1f8a8c"], [404, 132, "#d64541"]]) {
+      ctx.fillStyle = "#5d4028"; roundRect(ctx, x - 26, y - 20, 52, 40, 4); ctx.fill();
+      ctx.fillStyle = "#e8d9b0"; roundRect(ctx, x - 20, y - 14, 40, 28, 3); ctx.fill();
+      ctx.strokeStyle = c; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(x - 14, y + 8); ctx.quadraticCurveTo(x, y - 10, x + 14, y + 4); ctx.stroke();
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x + 10, y - 6, 3.4, 0, 7); ctx.fill();
+    }
+    ctx.strokeStyle = "rgba(255,190,110,0.16)"; ctx.lineWidth = 2;
+    for (let y = 440; y < 500; y += 14) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(600, y); ctx.stroke(); }
+    for (let i = 0; i < 5; i++) { // firewood stack by the stove
+      ctx.fillStyle = ["#8a5a33", "#7a4e2c", "#6e4a2f"][i % 3];
+      roundRect(ctx, 146 + (i % 2) * 8, 420 - Math.floor(i / 2) * 13, 44, 11, 5); ctx.fill();
+      ctx.strokeStyle = "rgba(16,24,46,0.6)"; ctx.lineWidth = 1.4; ctx.stroke();
+    }
   },
 };
 
@@ -242,6 +266,22 @@ export const stormNight = {
     for (let i = 0; i < 70; i++) {
       const x = ((i * 83) % 620) - 10, y = (i * 57) % 480;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 7, y + 20); ctx.stroke();
+    }
+    // whitecaps, spray and foreground rocks: the storm feels closer
+    ctx.strokeStyle = "rgba(234,244,255,0.8)"; ctx.lineWidth = 3.4; ctx.lineCap = "round";
+    for (const [x, y, w] of [[36, 382, 74], [286, 374, 92], [470, 396, 84], [120, 436, 96], [392, 442, 88]]) {
+      ctx.beginPath(); ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + w / 2, y - 15, x + w, y); ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(234,244,255,0.75)";
+    for (let i = 0; i < 42; i++) {
+      const x = (i * 67) % 600, y = 360 + (i * 41) % 110;
+      ctx.beginPath(); ctx.arc(x, y, 1.8 + (i % 3), 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = "#16223f";
+    for (const [x, w, h] of [[-14, 96, 34], [512, 104, 40]]) {
+      ctx.beginPath(); ctx.moveTo(x, 500); ctx.lineTo(x + w * 0.3, 500 - h);
+      ctx.lineTo(x + w * 0.68, 500 - h * 0.72); ctx.lineTo(x + w, 500); ctx.closePath(); ctx.fill();
     }
   },
 };

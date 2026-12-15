@@ -3,6 +3,7 @@
 import { SCENES, TOTAL_DIFFERENCES } from "./scenes.js";
 import { sceneOf, remaining, sableMood } from "./state.js";
 import { cat, keeper, lantern, roundRect } from "./props.js";
+import { ambientDetail } from "./detail.js";
 
 export const PANEL_L = { x: 28, y: 96, w: 600, h: 500 };
 export const PANEL_R = { x: 652, y: 96, w: 600, h: 500 };
@@ -52,6 +53,7 @@ function drawPanel(ctx, state, panel, variant, now) {
   roundRect(ctx, panel.x, panel.y, panel.w, panel.h, 12); ctx.clip();
   ctx.translate(panel.x, panel.y);
   sceneOf(state).draw(ctx, variant);
+  ambientDetail(ctx, sceneOf(state).id);
   // found rings on both pictures
   let n = 0;
   for (const diff of sceneOf(state).diffs) {
@@ -143,7 +145,9 @@ function drawBottom(ctx, state, now, ui) {
     void scene;
   });
   ctx.fillStyle = "#a8b6d4"; ctx.font = "bold 14px Georgia"; ctx.textAlign = "left";
-  ctx.fillText(`TOTAL FOUND ${state.totalFound}/${TOTAL_DIFFERENCES}`, 500, 707);
+  const clicks = state.totalFound + state.wrong;
+  const accuracy = clicks ? Math.round((state.totalFound / clicks) * 100) : 100;
+  ctx.fillText(`TOTAL FOUND ${state.totalFound}/${TOTAL_DIFFERENCES} · ACCURACY ${accuracy}% · WRONG ${state.wrong}`, 500, 707);
   for (const btn of BUTTONS) {
     const active = (btn.id === "next" && state.phase === "complete") ||
       (btn.id === "hint" && state.hintsLeft > 0 && state.phase === "playing");
@@ -195,7 +199,9 @@ export function draw(ctx, state, now, ui) {
   drawBottom(ctx, state, now, ui);
   if (state.phase === "complete") {
     const last = state.sceneScores[state.sceneScores.length - 1];
-    overlay(ctx, "SCENE CLEAR ✦", [
+    const stars = state.wrong === 0 && state.hintsUsed === 0 ? "★★★"
+      : state.wrong <= 3 ? "★★☆" : "★☆☆";
+    overlay(ctx, `SCENE CLEAR ${stars}`, [
       `${sceneOf(state).name} — all 10 changes found`,
       `Time left ${last ? last.left : 0}s · time bonus +${last ? last.timeBonus : 0}`,
       `Score ${state.score} · hints left ${state.hintsLeft} · wrong clicks ${state.wrong}`,

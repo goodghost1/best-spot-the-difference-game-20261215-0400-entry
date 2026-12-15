@@ -8,15 +8,15 @@ const SHOTS = {
     totalFound: 5, wrong: 1, message: "Found: red stripes on the big sail  (+150)" },
   dock: { scene: 3, found: 5, score: 1960, streak: 3, hintsLeft: 2, timeLeft: 88,
     totalFound: 35, wrong: 4, message: "Found: the boat hull turned green  (+150)" },
-  // Cover: lantern festival mid-hunt, 6 ringed, 4 still hiding.
-  cover: { scene: 4, found: 6, score: 2450, streak: 4, hintsLeft: 2, timeLeft: 74,
-    totalFound: 46, wrong: 3, message: "Found: the great lantern turned teal  (+175)" },
+  // Cover: lantern festival late hunt, 7 ringed, 3 still hiding, hint live.
+  cover: { scene: 4, found: 7, score: 2680, streak: 5, hintsLeft: 1, timeLeft: 58,
+    totalFound: 47, wrong: 3, hint: true, message: "Found: stripes appeared on the boat sail  (+200)" },
   // Night market with Mara's hint ring swinging.
-  market: { scene: 1, found: 4, score: 1180, streak: 2, hintsLeft: 2, timeLeft: 96,
-    totalFound: 14, wrong: 2, hint: true, message: "Mara's lantern swings toward a change...  (-150)" },
-  // Storm finale under time pressure, 7 ringed, 3 remain.
-  storm: { scene: 5, found: 7, score: 3980, streak: 5, hintsLeft: 1, timeLeft: 24,
-    totalFound: 57, wrong: 5, message: "Found: the beam swung the other way  (+200)" },
+  market: { scene: 1, found: 5, score: 1340, streak: 3, hintsLeft: 2, timeLeft: 88,
+    totalFound: 15, wrong: 2, hint: true, message: "Mara's lantern swings toward a change...  (-150)" },
+  // Storm finale under time pressure, 8 ringed, 2 remain.
+  storm: { scene: 5, found: 8, score: 4180, streak: 6, hintsLeft: 1, timeLeft: 24,
+    totalFound: 58, wrong: 5, message: "Found: the beam swung the other way  (+200)" },
   // Lighthouse interior just cleared, stamp and score breakdown.
   complete: { scene: 2, found: 10, score: 2215, streak: 6, hintsLeft: 2, timeLeft: 63,
     totalFound: 30, wrong: 2, complete: true, message: "Scene clear! Time bonus +315." },

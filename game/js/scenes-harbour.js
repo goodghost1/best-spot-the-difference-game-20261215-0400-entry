@@ -74,6 +74,18 @@ export const harbourDawn = {
     lantern(ctx, 524, 322, 1.05, "#ffb84d", !v.has("lamp"));
     if (v.has("cat")) cat(ctx, 552, 408, 0.95, "smug");
     lantern(ctx, 40, 430, 0.9, "#ff7a59", true);
+    // distant town lights on the headland, mooring ropes, extra pier clutter
+    ctx.fillStyle = "rgba(255,216,115,0.9)";
+    for (let i = 0; i < 22; i++) {
+      const x = 14 + (i * 53) % 575, y = 318 + ((i * 29) % 26);
+      roundRect(ctx, x, y, 7, 9, 2); ctx.fill();
+    }
+    ctx.strokeStyle = "rgba(16,24,46,0.75)"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(300, 392); ctx.quadraticCurveTo(330, 430, 372, 448); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(150, 404); ctx.quadraticCurveTo(176, 434, 214, 448); ctx.stroke();
+    barrel(ctx, 96, 442, 0.85, "#6e4a2f", "#1f8a8c");
+    crate(ctx, 486, 446, 0.8, "#8a5a33", "✦");
+    gull(ctx, 250, 70, 0.62, 1, "#e8eef7"); gull(ctx, 470, 168, 0.58, -1, "#c9d4e8");
   },
 };
 
@@ -167,5 +179,22 @@ export const fishDock = {
     ctx.beginPath(); ctx.moveTo(556, 428); ctx.lineTo(556, 340); ctx.stroke();
     lantern(ctx, 556, 318, 1.05, "#ffb84d", !v.has("lamp"));
     stringLights(ctx, 150, 300, 420, 316, 38, 6, 61, ["#ffb84d", "#ffd873", "#ff7a59"]);
+    // dock clutter: stacked crates, net floats, hanging fish, gull on a post
+    crate(ctx, 238, 452, 0.78, "#7a4e2c", "☾"); crate(ctx, 556, 402, 0.7, "#8a5a33", "✦");
+    for (let i = 0; i < 7; i++) {
+      ctx.fillStyle = ["#d64541", "#e8a91c", "#1f8a8c"][i % 3];
+      ctx.beginPath(); ctx.arc(438 + i * 16, 322 + (i % 2) * 7, 6, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(16,24,46,0.65)"; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+    ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(196, 244); ctx.lineTo(196, 300); ctx.stroke();
+    fishPile(ctx, 196, 286, 3, "#c9d9e8");
+    ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(36, 428); ctx.lineTo(36, 372); ctx.stroke();
+    gull(ctx, 36, 362, 0.72, 1);
+    ctx.strokeStyle = "rgba(255,220,170,0.18)"; ctx.lineWidth = 2;
+    for (let i = 0; i < 18; i++) {
+      const x = 16 + (i * 61) % 560, y = 438 + (i * 23) % 54;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 24, y); ctx.stroke();
+    }
   },
 };

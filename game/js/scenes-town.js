@@ -121,6 +121,27 @@ export const nightMarket = {
     lantern(ctx, 30, 404, 0.95, "#ff7a59", true);
     lantern(ctx, 574, 404, 0.95, "#7ad0c9", true);
     gull(ctx, 180, 120, 0.7, 1, "#c9d4e8");
+    // market clutter: stacked crates, sacks, hanging signs, cobble shine
+    crate(ctx, 60, 410, 0.72, "#7a4e2c", "✦"); crate(ctx, 544, 408, 0.72, "#8a5a33", "☾");
+    barrel(ctx, 238, 452, 0.8, "#6e4a2f", "#1f8a8c"); barrel(ctx, 428, 452, 0.8, "#7a4e2c", "#e8a91c");
+    for (const [x, sign] of [[104, "★"], [300, "☾"], [496, "✦"]]) {
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(x, 218); ctx.lineTo(x, 236); ctx.stroke();
+      ctx.fillStyle = "#26335c"; roundRect(ctx, x - 17, 236, 34, 26, 5); ctx.fill();
+      ctx.strokeStyle = "rgba(255,216,115,0.7)"; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = "#ffd873"; ctx.font = "bold 16px Georgia"; ctx.textAlign = "center";
+      ctx.fillText(sign, x, 255);
+    }
+    ctx.strokeStyle = "rgba(255,220,170,0.20)"; ctx.lineWidth = 2; ctx.lineCap = "round";
+    for (let i = 0; i < 26; i++) {
+      const x = 18 + (i * 47) % 570, y = 440 + (i * 29) % 52;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 22, y); ctx.stroke();
+    }
+    for (const [x, c] of [[150, "#8a6a4a"], [392, "#6e5a7a"], [470, "#8a6a4a"]]) { // grain sacks
+      ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, 462, 19, 15, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(16,24,46,0.6)"; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 8, 450); ctx.quadraticCurveTo(x, 442, x + 8, 450); ctx.stroke();
+    }
   },
 };
 
@@ -223,6 +244,15 @@ export const lanternFestival = {
     ctx.beginPath(); ctx.arc(314, 410, 4.5, 0, 7); ctx.fill();
     lantern(ctx, 452, 420, 1, "#ffb84d", true);
     lantern(ctx, 40, 452, 0.9, "#ff7a59", true);
+    firework(ctx, 96, 168, 24, "#ffd873", 9);
+    firework(ctx, 372, 52, 22, "#ff9db0", 9);
     crowd(ctx, 113, v.has("hat") ? "#f2ead8" : "#1f8a8c", 6);
+    // lanterns held up by the crowd, reflections under the stalls
+    for (const x of [62, 168, 278, 430, 536]) lantern(ctx, x, 452, 0.62, "#ffb84d", true);
+    ctx.strokeStyle = "rgba(255,190,110,0.35)"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+    for (let i = 0; i < 20; i++) {
+      const x = 20 + (i * 59) % 560, y = 392 + (i * 17) % 46;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y); ctx.stroke();
+    }
   },
 };
