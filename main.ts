@@ -1,8 +1,9 @@
 // EMBER LOOKOUT hand-in (Node 22, standard library only): copies this
 // repository's game/ and screenshots/ to /output and writes the dossier the
 // judge reads, using the kit's vendored buildDossier unchanged. The game is
-// a spot-the-difference hunt: 6 harbour scenes, 10 changes each, 60 in all,
-// 3 hints, one lying cat named Sable. Static files, no network.
+// a spot-the-difference hunt: 12 harbour scenes, 10 changes each, 120 in
+// all, 3 modes (WATCH / BLITZ / HARDCORE), a combo multiplier, a casebook
+// of 12 tells, and one lying cat named Sable. Static files, no network.
 // Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 import { cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";

@@ -1,7 +1,7 @@
 // Rendering: HUD counters, the two pictures, found rings, Sable's mood,
 // scene-complete stamp and the win screen. Canvas is 1280x720.
-import { SCENES, TOTAL_DIFFERENCES } from "./scenes.js";
-import { sceneOf, remaining, sableMood } from "./state.js";
+import { SCENES, TOTAL_DIFFERENCES, TELLS } from "./scenes.js";
+import { sceneOf, remaining, sableMood, modeOf, comboMul, COMBO_WINDOW_MS } from "./state.js";
 import { cat, keeper, lantern, roundRect } from "./props.js";
 import { ambientDetail } from "./detail.js";
 
@@ -14,6 +14,9 @@ export const BUTTONS = [
   { id: "help", x: 902, y: 604, w: 112, h: 30, label: "HOW TO PLAY" },
   { id: "mute", x: 1026, y: 604, w: 104, h: 30, label: "SOUND (M)" },
   { id: "next", x: 1142, y: 604, w: 110, h: 30, label: "NEXT ▸" },
+  { id: "mode-watch", x: 712, y: 612, w: 172, h: 22, label: "1 · WATCH — 3 hints" },
+  { id: "mode-blitz", x: 712, y: 638, w: 172, h: 22, label: "2 · BLITZ — half time, x2" },
+  { id: "mode-hardcore", x: 712, y: 664, w: 172, h: 22, label: "3 · HARDCORE — no hints, x3" },
 ];
 const GOLD = "#ffd873", CREAM = "#fff3cf", TEAL = "#7ad0c9", RED = "#ff7a59";
 
@@ -34,16 +37,25 @@ function drawHud(ctx, state) {
   ctx.fillStyle = "#0b1226"; ctx.fillRect(0, 0, 1280, 88);
   ctx.fillStyle = GOLD; ctx.font = "bold 30px Georgia"; ctx.textAlign = "left";
   ctx.fillText("EMBER LOOKOUT", 28, 38);
-  ctx.fillStyle = "#c9d4e8"; ctx.font = "bold 17px Georgia";
-  ctx.fillText(`${sceneOf(state).name}  ·  60 differences · 6 scenes · one lying cat`, 28, 66);
+  ctx.fillStyle = "#c9d4e8"; ctx.font = "bold 16px Georgia";
+  ctx.fillText(`${sceneOf(state).name}  ·  ${TOTAL_DIFFERENCES} differences · ${SCENES.length} scenes · ${modeOf(state).label}`, 28, 66);
   const scene = sceneOf(state);
   pill(ctx, 560, 14, 118, "FOUND", `${state.found.size}/${scene.diffs.length}`, TEAL, true);
   pill(ctx, 688, 14, 138, "REMAINING", `${remaining(state)}`, GOLD, true);
   pill(ctx, 836, 14, 118, "SCORE", `${state.score}`);
   const low = state.timeLeft < 30 && state.phase === "playing";
   pill(ctx, 964, 14, 104, "TIME", fmtTime(state.timeLeft), low ? RED : CREAM, true);
-  pill(ctx, 1078, 14, 82, "HINTS", "●".repeat(state.hintsLeft) + "○".repeat(3 - state.hintsLeft), GOLD);
-  pill(ctx, 1170, 14, 82, "STREAK", `${state.streak}×`, state.streak >= 3 ? GOLD : CREAM);
+  const maxHints = Math.max(1, modeOf(state).hints);
+  pill(ctx, 1078, 14, 82, "HINTS",
+    state.mode === "hardcore" ? "NONE" : "●".repeat(state.hintsLeft) + "○".repeat(Math.max(0, maxHints - state.hintsLeft)),
+    state.mode === "hardcore" ? RED : GOLD);
+  const mul = comboMul(state, performance.now());
+  pill(ctx, 1170, 14, 82, "COMBO", state.combo >= 2 ? `x${mul.toFixed(2).replace(/0$/, "")}` : `${state.streak}×`,
+    state.combo >= 3 ? GOLD : CREAM);
+  if (state.combo >= 2 && performance.now() < state.comboUntil) {
+    const frac = (state.comboUntil - performance.now()) / COMBO_WINDOW_MS;
+    ctx.fillStyle = GOLD; ctx.fillRect(1170, 76, 82 * frac, 4);
+  }
   if (low) { // time pressure you can feel: a draining lantern bar
     ctx.fillStyle = RED; ctx.fillRect(0, 84, 1280 * (state.timeLeft / 30), 4);
   }
@@ -131,35 +143,37 @@ function drawBottom(ctx, state, now, ui) {
   ctx.fillText(`SABLE · ${sableMood(state).toUpperCase()}`, 92, 706);
   const talking = now < state.messageUntil && state.message;
   ctx.fillStyle = "rgba(28,40,74,0.95)";
-  roundRect(ctx, 196, 612, 688, 76, 12); ctx.fill();
+  roundRect(ctx, 196, 612, 504, 80, 12); ctx.fill();
   ctx.strokeStyle = "rgba(255,216,115,0.4)"; ctx.lineWidth = 1.6; ctx.stroke();
-  ctx.fillStyle = CREAM; ctx.font = "bold 21px Georgia"; ctx.textAlign = "left";
-  wrapText(ctx, talking ? state.message : sceneOf(state).line, 218, 646, 648, 27);
+  ctx.fillStyle = CREAM; ctx.font = "bold 19px Georgia"; ctx.textAlign = "left";
+  wrapText(ctx, talking ? state.message : sceneOf(state).line, 216, 640, 468, 24);
   // scene progress dots
   SCENES.forEach((scene, i) => {
-    const x = 226 + i * 44, y = 702;
-    ctx.fillStyle = i < state.sceneIndex ? TEAL : i === state.sceneIndex ? GOLD : "#33406e";
-    ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fill();
-    ctx.fillStyle = "#10182e"; ctx.font = "bold 13px Georgia"; ctx.textAlign = "center";
-    ctx.fillText(`${i + 1}`, x, y + 4.5);
+    const x = 216 + i * 31, y = 704;
+    const cleared = state.sceneScores.some((r) => r.index === i);
+    ctx.fillStyle = cleared ? TEAL : i === state.sceneIndex ? GOLD : "#33406e";
+    ctx.beginPath(); ctx.arc(x, y, 10, 0, 7); ctx.fill();
+    ctx.fillStyle = "#10182e"; ctx.font = "bold 11px Georgia"; ctx.textAlign = "center";
+    ctx.fillText(`${i + 1}`, x, y + 4);
     void scene;
   });
-  ctx.fillStyle = "#a8b6d4"; ctx.font = "bold 14px Georgia"; ctx.textAlign = "left";
+  ctx.fillStyle = "#a8b6d4"; ctx.font = "bold 13px Georgia"; ctx.textAlign = "left";
   const clicks = state.totalFound + state.wrong;
   const accuracy = clicks ? Math.round((state.totalFound / clicks) * 100) : 100;
-  ctx.fillText(`TOTAL FOUND ${state.totalFound}/${TOTAL_DIFFERENCES} · ACCURACY ${accuracy}% · WRONG ${state.wrong}`, 500, 707);
+  ctx.fillText(`FOUND ${state.totalFound}/${TOTAL_DIFFERENCES} · ACC ${accuracy}% · TELLS ${state.sceneScores.length}/12 (G)`, 578, 708);
   for (const btn of BUTTONS) {
     const active = (btn.id === "next" && state.phase === "complete") ||
-      (btn.id === "hint" && state.hintsLeft > 0 && state.phase === "playing");
+      (btn.id === "hint" && state.hintsLeft > 0 && state.phase === "playing") ||
+      btn.id === `mode-${state.mode}`;
     ctx.fillStyle = active ? "#7a4a1c" : "rgba(28,40,74,0.95)";
     roundRect(ctx, btn.x, btn.y, btn.w, btn.h, 9); ctx.fill();
     ctx.strokeStyle = active ? GOLD : "rgba(168,182,212,0.45)"; ctx.lineWidth = 1.8; ctx.stroke();
     ctx.fillStyle = btn.id === "mute" && ui.muted ? RED : CREAM;
-    ctx.font = `bold ${btn.h > 40 ? 17 : 14}px Georgia`; ctx.textAlign = "center";
+    ctx.font = `bold ${btn.h > 40 ? 17 : btn.h < 28 ? 11 : 14}px Georgia`; ctx.textAlign = "center";
     ctx.fillText(btn.id === "mute" && ui.muted ? "MUTED (M)" : btn.label,
       btn.x + btn.w / 2, btn.y + btn.h / 2 + 6);
   }
-  lantern(ctx, 878, 650, 0.8, "#ffb84d", state.phase === "playing");
+  lantern(ctx, 694, 652, 0.7, "#ffb84d", state.phase === "playing");
 }
 function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
   const words = text.split(" ");
@@ -199,19 +213,19 @@ export function draw(ctx, state, now, ui) {
   drawBottom(ctx, state, now, ui);
   if (state.phase === "complete") {
     const last = state.sceneScores[state.sceneScores.length - 1];
-    const stars = state.wrong === 0 && state.hintsUsed === 0 ? "★★★"
-      : state.wrong <= 3 ? "★★☆" : "★☆☆";
+    const stars = "★★★☆☆☆".slice(3 - (last ? last.stars : 1), 6 - (last ? last.stars : 1));
     overlay(ctx, `SCENE CLEAR ${stars}`, [
       `${sceneOf(state).name} — all 10 changes found`,
-      `Time left ${last ? last.left : 0}s · time bonus +${last ? last.timeBonus : 0}`,
-      `Score ${state.score} · hints left ${state.hintsLeft} · wrong clicks ${state.wrong}`,
-      "Press N or NEXT for the next watch ▸",
+      `Time left ${last ? last.left : 0}s · time bonus +${last ? last.timeBonus : 0} · ${modeOf(state).label}`,
+      `Score ${state.score} · tells ${state.sceneScores.length}/12 · wrong ${state.wrong}`,
+      "Press N or NEXT for the next watch ▸  ·  G casebook",
     ], TEAL);
   } else if (state.phase === "win") {
+    const totalStars = state.sceneScores.reduce((n, r) => n + r.stars, 0);
     overlay(ctx, "DAWN BREAKS ✦", [
-      `All ${TOTAL_DIFFERENCES} changes found across 6 scenes`,
-      `Final score ${state.score} · best streak ${state.bestStreak}×`,
-      `Hints used ${state.hintsUsed} · wrong clicks ${state.wrong}`,
+      `All ${TOTAL_DIFFERENCES} changes found across ${SCENES.length} scenes (${modeOf(state).label})`,
+      `Final score ${state.score} · best combo ${state.bestCombo} · stars ${totalStars}/36`,
+      `Hints used ${state.hintsUsed} · wrong clicks ${state.wrong} · tells 12/12`,
       "Sable is caught. She regrets nothing. Press R to play again",
     ], GOLD);
   } else if (state.phase === "over") {
@@ -223,12 +237,42 @@ export function draw(ctx, state, now, ui) {
   } else if (state.phase === "paused") {
     overlay(ctx, "PAUSED", ["The lantern waits. Press P to keep hunting."], CREAM);
   }
+  if (ui.gallery) drawCasebook(ctx, state, ui);
   if (ui.help) {
     overlay(ctx, "HOW TO PLAY", [
-      "Sable the cat changed 10 things in the right picture.",
-      "Click a change in EITHER picture to ring it. Wrong click: -5s.",
-      "Find all 10 before TIME dies. H = hint (3 per run, -150).",
-      "Arrows + Enter hunt by keyboard · Tab switches picture · P pause",
+      `Sable changed 10 things a scene: ${TOTAL_DIFFERENCES} across ${SCENES.length} watches.`,
+      "Click a change in EITHER picture. Chain finds in 8s for COMBO x2.0.",
+      "1 WATCH 3 hints · 2 BLITZ half time, score x2 · 3 HARDCORE no hints, x3.",
+      "H hint (-150) · G casebook of 12 tells · Arrows+Enter · Tab · P pause",
     ], TEAL);
   }
+}
+
+function drawCasebook(ctx, state, ui) {
+  ctx.fillStyle = "rgba(5,8,18,0.78)"; ctx.fillRect(0, 88, 1280, 512);
+  ctx.fillStyle = "rgba(16,24,46,0.97)";
+  roundRect(ctx, 190, 116, 900, 456, 18); ctx.fill();
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = GOLD; ctx.font = "bold 34px Georgia"; ctx.textAlign = "center";
+  ctx.fillText("SABLE'S CASEBOOK", 640, 162);
+  const totalStars = state.sceneScores.reduce((n, r) => n + r.stars, 0);
+  ctx.fillStyle = CREAM; ctx.font = "bold 18px Georgia";
+  ctx.fillText(`tells ${state.sceneScores.length}/12 · stars ${totalStars}/36 · ${modeOf(state).label}` +
+    (ui.best ? ` · best score ${ui.best}` : ""), 640, 190);
+  SCENES.forEach((scene, i) => {
+    const col = i % 2, row = Math.floor(i / 2);
+    const x = 236 + col * 452, y = 232 + row * 54;
+    const rec = state.sceneScores.find((r) => r.index === i);
+    ctx.textAlign = "left";
+    ctx.fillStyle = rec ? TEAL : i === state.sceneIndex ? GOLD : "#5a6480";
+    ctx.font = "bold 16px Georgia";
+    ctx.fillText(scene.name, x, y);
+    ctx.fillStyle = rec ? GOLD : "#5a6480"; ctx.font = "bold 15px Georgia";
+    ctx.fillText(rec ? "★★★☆☆☆".slice(3 - rec.stars, 6 - rec.stars) : "☆☆☆", x + 196, y);
+    ctx.fillStyle = rec ? "#c9d4e8" : "#46527a"; ctx.font = "13px Georgia";
+    const tell = rec ? TELLS[i].replace(/^Tell \d+: /, "") : "tell still hidden — clear the scene";
+    ctx.fillText(tell.length > 52 ? `${tell.slice(0, 51)}…` : tell, x, y + 20);
+  });
+  ctx.fillStyle = "#a8b6d4"; ctx.font = "bold 15px Georgia"; ctx.textAlign = "center";
+  ctx.fillText("Press G to close · 1/2/3 switch mode (restarts the run)", 640, 552);
 }

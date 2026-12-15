@@ -4,7 +4,8 @@
 // here differs between panels, so it can never fake or hide a change.
 import { makeRng, rngRange } from "./rng.js";
 
-const SEEDS = { harbour: 701, market: 709, interior: 719, dock: 727, festival: 733, storm: 739 };
+const SEEDS = { harbour: 701, market: 709, interior: 719, dock: 727, festival: 733, storm: 739,
+  pools: 743, ferry: 751, chandlery: 757, regatta: 761, fogbell: 769, dawn: 773 };
 const FLAG_COLOURS = ["#d64541", "#ffb84d", "#1f8a8c", "#7a4fd0", "#ffd873", "#ff7a59"];
 
 function bunting(ctx, x0, y0, x1, y1, sag, count, offset) {
@@ -74,12 +75,12 @@ function grainAndVignette(ctx, rng) {
 }
 export function ambientDetail(ctx, sceneId) {
   const rng = makeRng(SEEDS[sceneId] || 701);
-  if (sceneId === "market" || sceneId === "festival") {
-    bunting(ctx, -6, 8, 300, 34, 30, 9, sceneId === "market" ? 0 : 2);
-    bunting(ctx, 300, 34, 606, 8, 30, 9, sceneId === "market" ? 3 : 5);
+  if (sceneId === "market" || sceneId === "festival" || sceneId === "regatta" || sceneId === "dawn") {
+    bunting(ctx, -6, 8, 300, 34, 30, 9, sceneId === "market" ? 0 : sceneId === "regatta" ? 1 : 2);
+    bunting(ctx, 300, 34, 606, 8, 30, 9, sceneId === "market" ? 3 : sceneId === "regatta" ? 4 : 5);
   }
-  if (sceneId === "festival" || sceneId === "harbour") skyLanterns(ctx, rng, sceneId === "festival" ? 14 : 7);
-  if (sceneId !== "interior") birds(ctx, rng, sceneId === "storm" ? 4 : 7, sceneId === "storm" ? 90 : 150);
-  embers(ctx, rng, sceneId === "interior" ? 34 : 52);
+  if (sceneId === "festival" || sceneId === "harbour" || sceneId === "dawn") skyLanterns(ctx, rng, sceneId === "festival" ? 14 : 7);
+  if (sceneId !== "interior" && sceneId !== "chandlery") birds(ctx, rng, sceneId === "storm" || sceneId === "fogbell" ? 4 : 7, sceneId === "storm" ? 90 : 150);
+  embers(ctx, rng, sceneId === "interior" || sceneId === "chandlery" ? 34 : 52);
   grainAndVignette(ctx, rng);
 }

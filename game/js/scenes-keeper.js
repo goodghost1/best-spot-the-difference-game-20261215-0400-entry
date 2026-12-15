@@ -1,4 +1,4 @@
-// Scenes 3 and 6: inside the lighthouse, and the storm night finale.
+// Scenes 3 and 6: inside the lighthouse, and the storm night.
 import { skyGradient, stars, moon, lantern, stringLights, gull, crate, barrel,
   flag, boat, lighthouse, cat, keeper, waves, planks, roundRect, INK } from "./props.js";
 
@@ -175,7 +175,7 @@ export const lighthouseInterior = {
 
 export const stormNight = {
   id: "storm", name: "6 · STORM NIGHT", time: 120, mood: "caught",
-  line: "Last watch. If the light dies, the boats guess. Find them all.",
+  line: "Halfway through the night. If the light dies, the boats guess.",
   diffs: [
     { id: "bolt", x: 150, y: 110, r: 40, alt: { x: 430, y: 110 }, label: "the lightning moved" },
     { id: "beam", x: 300, y: 168, r: 40, alt: { x: 36, y: 196 }, label: "the beam swung the other way" },
